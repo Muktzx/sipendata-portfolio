@@ -1,0 +1,16 @@
+# Laporan magang & dokumen pribadi (tidak di-upload ke portofolio)
+Laporan_Magang_*.docx
+surat-pernyataan-template.docx
+*.docx
+~$*.docx
+
+# File Google Apps Script terpisah (opsional)
+01 HTML.html
+
+# Penyimpanan data lokal server Node.js
+data/
+*.log
+
+# File sistem OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPENDATA — Prototipe Sistem Input Data & Monitoring Desa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Toast notification container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       VIEW 1: LOGIN PAGE (USER & ADMIN — WAJIB KETIK MANUAL)
+       ========================================================= -->
+  <section id="view-login" class="view active">
+    <div class="login-wrapper">
+      <div class="login-brand-panel">
+        <div class="brand-badge">PROTOTIPE DRAFT AWAL</div>
+        <div class="brand-logo">
+          <div class="logo-icon">SP</div>
+          <div>
+            <h1>SIPENDATA</h1>
+            <p>Sistem Input Data Warga &amp; Surat Pernyataan Desa</p>
+          </div>
+        </div>
+        <p class="brand-desc">
+          Prototipe aplikasi pendataan warga berbasis desa &amp; kecamatan. User dan Admin wajib mengetikkan username serta password yang telah diberikan secara manual tanpa pengisian otomatis.
+        </p>
+
+        <div class="feature-highlights">
+          <div class="highlight-item">
+            <span class="dot dot-blue"></span>
+            <div>
+              <strong>Login Manual Format desa_kecamatan</strong>
+              <p>User login memakai username format <code>desa_kecamatan</code>, dan Desa/Kecamatan terisi otomatis sesuai akun.</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="dot dot-emerald"></span>
+            <div>
+              <strong>Validasi NIK Unik &amp; Pekerjaan Terbatas</strong>
+              <p>NIK wajib diisi dan tidak bisa diinput dua kali. Pilihan pekerjaan dibatasi 10 jenis (maksimal 2 pekerjaan).</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="dot dot-amber"></span>
+            <div>
+              <strong>Surat Pernyataan &amp; Lampiran</strong>
+              <p>Edit surat langsung di web dan simpan hasilnya sebagai PDF.</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="dot dot-violet"></span>
+            <div>
+              <strong>Monitoring Login &amp; Export Admin</strong>
+              <p>Admin memantau siapa &amp; kapan user login, cek data semua desa, dan export data.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-form-panel">
+        <div class="card login-card">
+          <div class="login-header">
+            <h2>Masuk ke Sistem</h2>
+            <p>Ketik manual username &amp; password sesuai akun resmi yang telah diberikan.</p>
+          </div>
+
+          <div class="role-tabs" role="tablist">
+            <button type="button" class="role-tab active" data-login-role="user" id="tab-login-user">
+              Login User (Petugas)
+            </button>
+            <button type="button" class="role-tab" data-login-role="admin" id="tab-login-admin">
+              Login Admin
+            </button>
+          </div>
+
+          <form id="login-form" class="form-stack" autocomplete="off">
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <input
+                type="text"
+                id="login-username"
+                name="sipendata_user"
+                autocomplete="off"
+                placeholder="Format user: desa_kecamatan"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="login-password"
+                  name="sipendata_pass"
+                  autocomplete="new-password"
+                  placeholder="Ketik password Anda"
+                  required
+                />
+                <button type="button" id="toggle-password" class="btn-icon-text" title="Lihat/Sembunyikan Password">Lihat</button>
+              </div>
+            </div>
+
+            <div id="login-error" class="alert alert-danger hidden" role="alert"></div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">
+              Masuk Sekarang
+            </button>
+          </form>
+
+          <div class="manual-login-note">
+            <strong>Catatan Keamanan Akses:</strong>
+            <p>Pengisian login otomatis dinonaktifkan. Pastikan username (format <code>desa_kecamatan</code> untuk petugas) dan password diketik manual dengan benar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 2: HALAMAN USER (INPUT DATA + TABEL OUTPUT + SURAT)
+       ========================================================= -->
+  <section id="view-user" class="view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-icon small">SP</div>
+        <div>
+          <span class="topbar-title">SIPENDATA — Halaman User</span>
+          <span class="topbar-subtitle" id="user-topbar-desa">Petugas Pendataan</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="session-pill">
+          <span class="status-dot"></span>
+          <div>
+            <strong id="user-display-name">-</strong>
+            <small id="user-login-time">Login: -</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-amber" id="btn-open-surat-modal">
+          Export Surat Pernyataan (PDF)
+        </button>
+        <button type="button" class="btn btn-outline-danger" id="btn-user-logout">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- SECTION A: INPUT DATA -->
+      <section class="card section-card">
+        <div class="section-header">
+          <div>
+            <h2>Input Data Warga</h2>
+            <p>Desa dan Kecamatan terisi otomatis serta terkunci sesuai akun login Anda. NIK wajib diisi dan tidak dapat didaftarkan dua kali.</p>
+          </div>
+          <span class="badge badge-blue" id="user-wilayah-badge">Wilayah Akun</span>
+        </div>
+
+        <form id="data-input-form" class="input-grid" autocomplete="off">
+          <div class="form-group">
+            <label for="input-desa">Desa / Kelurahan <span class="muted">(Sesuai akun login)</span></label>
+            <input type="text" id="input-desa" class="readonly-field" readonly required />
+          </div>
+
+          <div class="form-group">
+            <label for="input-kecamatan">Kecamatan <span class="muted">(Sesuai akun login)</span></label>
+            <input type="text" id="input-kecamatan" class="readonly-field" readonly required />
+          </div>
+
+          <div class="form-group">
+            <label for="input-nik">NIK <span class="req">*</span></label>
+            <input
+              type="text"
+              id="input-nik"
+              inputmode="numeric"
+              maxlength="16"
+              placeholder="Masukkan NIK (wajib, maks. 16 digit angka)"
+              required
+            />
+            <div id="nik-duplicate-warning" class="field-error hidden" role="alert">
+              NIK sudah terdaftar di sistem! Tidak dapat mengisi NIK yang sama 2 kali.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-nama">Nama Lengkap <span class="req">*</span></label>
+            <input type="text" id="input-nama" placeholder="Masukkan nama lengkap" required />
+          </div>
+
+          <div class="form-group span-2">
+            <label for="input-alamat">Alamat <span class="req">*</span></label>
+            <input type="text" id="input-alamat" placeholder="Contoh: Jl. Merdeka No. 12, Dusun Krajan" required />
+          </div>
+
+          <div class="form-group">
+            <label for="input-rt">RT <span class="req">*</span></label>
+            <input type="text" id="input-rt" placeholder="Contoh: 001" maxlength="5" required />
+          </div>
+
+          <div class="form-group">
+            <label for="input-rw">RW <span class="req">*</span></label>
+            <input type="text" id="input-rw" placeholder="Contoh: 002" maxlength="5" required />
+          </div>
+
+          <!-- Pekerjaan 1 + Tombol Tambah (+) untuk Pekerjaan 2 (Maksimal 2) -->
+          <div class="form-group span-2">
+            <label for="input-pekerjaan-1">
+              Pekerjaan <span class="req">*</span>
+              <span class="muted">(Pilih dari 10 opsi tersedia; klik + untuk tambah pekerjaan ke-2, maksimal 2 pekerjaan)</span>
+            </label>
+            <div class="job-picker-row">
+              <select id="input-pekerjaan-1" required></select>
+              <button
+                type="button"
+                id="btn-add-pekerjaan"
+                class="btn btn-outline-primary btn-plus"
+                title="Tambah pekerjaan ke-2 (maksimal 2)"
+              >
+                + Tambah Pekerjaan
+              </button>
+            </div>
+
+            <div id="pekerjaan-2-wrap" class="job-picker-row job-second-row hidden">
+              <select id="input-pekerjaan-2"></select>
+              <button
+                type="button"
+                id="btn-remove-pekerjaan"
+                class="btn btn-outline-danger btn-plus"
+                title="Hapus pekerjaan ke-2"
+              >
+                &times; Hapus
+              </button>
+            </div>
+            <small id="pekerjaan-limit-info" class="muted hidden">Maksimal 2 pekerjaan sudah tercapai.</small>
+          </div>
+
+          <div class="form-group span-2">
+            <label for="input-lain">Lain-lain / Keterangan Tambahan <span class="muted">(Opsional — pengembangan lanjutan)</span></label>
+            <input type="text" id="input-lain" placeholder="Contoh: No. HP atau catatan tambahan lainnya" />
+          </div>
+
+          <div class="form-actions span-2">
+            <button type="button" id="btn-reset-input-form" class="btn btn-secondary">Reset Form</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-data">
+              Simpan &amp; Tampilkan di Tabel Bawah
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- SECTION B: TABEL OUTPUT DI BAWAH INPUT -->
+      <section class="card section-card">
+        <div class="section-header wrap">
+          <div>
+            <h2>Output Data Terinput</h2>
+            <p>
+              User hanya dapat <strong>melihat</strong> data pada tabel ini (read-only). Tabel otomatis disortir berdasarkan <strong>Desa (A–Z)</strong>.
+            </p>
+          </div>
+          <div class="table-controls">
+            <span class="badge badge-emerald">Auto-Sort: Desa</span>
+            <span class="badge badge-slate" id="user-total-rows">0 Data</span>
+            <input type="search" id="user-search-table" class="search-input" placeholder="Cari NIK, nama, pekerjaan, desa..." />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="user-output-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Desa ▲</th>
+                <th>Kecamatan</th>
+                <th>NIK</th>
+                <th>Nama</th>
+                <th>Alamat</th>
+                <th>RT / RW</th>
+                <th>Pekerjaan</th>
+                <th>Lain-lain</th>
+                <th>Diinput Oleh</th>
+                <th>Waktu Input</th>
+                <th>Surat</th>
+              </tr>
+            </thead>
+            <tbody id="user-table-body">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: HALAMAN ADMIN
+       ========================================================= -->
+  <section id="view-admin" class="view">
+    <header class="topbar topbar-admin">
+      <div class="topbar-left">
+        <div class="logo-icon small admin">AD</div>
+        <div>
+          <span class="topbar-title">SIPENDATA — Halaman Admin</span>
+          <span class="topbar-subtitle">Monitoring Aktivitas Login &amp; Cek Data Seluruh Desa</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="session-pill">
+          <span class="status-dot"></span>
+          <div>
+            <strong id="admin-display-name">Administrator</strong>
+            <small id="admin-login-time">Login: -</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-emerald" id="btn-admin-export-data">
+          Export Semua Data (Excel .xlsx)
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-admin-export-logs">
+          Export Log Login (CSV)
+        </button>
+        <button type="button" class="btn btn-outline-danger" id="btn-admin-logout">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" id="admin-kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Data Semua Desa</span>
+          <strong class="kpi-value" id="kpi-total-data">0</strong>
+          <small class="kpi-sub" id="kpi-verified-sub">0 Terverifikasi</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Jumlah Desa Terdata</span>
+          <strong class="kpi-value" id="kpi-total-desa">0</strong>
+          <small class="kpi-sub">Rekap aktif setiap desa</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Aktivitas Login</span>
+          <strong class="kpi-value" id="kpi-total-logins">0</strong>
+          <small class="kpi-sub" id="kpi-last-login-sub">Belum ada login</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Akun Terdaftar</span>
+          <strong class="kpi-value" id="kpi-total-accounts">0</strong>
+          <small class="kpi-sub">User (desa_kecamatan) &amp; Admin</small>
+        </div>
+      </section>
+
+      <!-- Per-Desa Breakdown Strip -->
+      <section class="card section-card">
+        <div class="section-header">
+          <div>
+            <h3>Rekap Jumlah Data Setiap Desa</h3>
+            <p>Klik kartu desa untuk memfilter data secara cepat.</p>
+          </div>
+        </div>
+        <div class="desa-summary-grid" id="admin-desa-summary"></div>
+      </section>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-admin-tab="all-data">
+          Semua Data Desa &amp; Pengecekan
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="login-logs">
+          Riwayat Login User (Siapa &amp; Kapan)
+        </button>
+        <button type="button" class="admin-tab" data-admin-tab="accounts">
+          Daftar Akun &amp; Status Terakhir
+        </button>
+      </div>
+
+      <!-- TAB 1: SEMUA DATA SETIAP DESA -->
+      <section id="admin-panel-all-data" class="card section-card admin-panel active">
+        <div class="section-header wrap">
+          <div>
+            <h2>Semua Data dari Setiap Desa</h2>
+            <p>Cek kelengkapan data, ubah status verifikasi pengecekan, atau export data sesuai filter.</p>
+          </div>
+          <div class="table-controls">
+            <select id="admin-filter-desa" class="select-input">
+              <option value="ALL">Semua Desa</option>
+            </select>
+            <select id="admin-filter-status" class="select-input">
+              <option value="ALL">Semua Status Cek</option>
+              <option value="Belum Dicek">Belum Dicek</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="Perlu Revisi">Perlu Revisi</option>
+            </select>
+            <input type="search" id="admin-search-data" class="search-input" placeholder="Cari NIK, nama, pekerjaan, petugas..." />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Desa ▲</th>
+                <th>Kecamatan</th>
+                <th>NIK</th>
+                <th>Nama</th>
+                <th>Alamat</th>
+                <th>RT / RW</th>
+                <th>Pekerjaan</th>
+                <th>Lain-lain</th>
+                <th>Petugas Input</th>
+                <th>Waktu Input</th>
+                <th>Status Pengecekan</th>
+                <th>Aksi Cek</th>
+              </tr>
+            </thead>
+            <tbody id="admin-data-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: MONITORING LOGIN USER -->
+      <section id="admin-panel-login-logs" class="card section-card admin-panel">
+        <div class="section-header wrap">
+          <div>
+            <h2>Riwayat &amp; Monitoring Login User</h2>
+            <p>Catatan lengkap siapa saja yang login, asal desa/kecamatan, dan waktu login/logout secara kronologis.</p>
+          </div>
+          <div class="table-controls">
+            <select id="admin-filter-log-user" class="select-input">
+              <option value="ALL">Semua User</option>
+            </select>
+            <input type="search" id="admin-search-logs" class="search-input" placeholder="Cari nama, username, desa, kecamatan..." />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Pengguna</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Desa</th>
+                <th>Kecamatan</th>
+                <th>Waktu Login (Tanggal &amp; Jam)</th>
+                <th>Waktu Logout / Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-logs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: DAFTAR AKUN -->
+      <section id="admin-panel-accounts" class="card section-card admin-panel">
+        <div class="section-header wrap">
+          <div>
+            <h2>Daftar Akun Terdaftar</h2>
+            <p>Daftar akun (format <code>desa_kecamatan</code> untuk user) beserta ringkasan kapan terakhir login dan jumlah login masing-masing.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Nama Lengkap</th>
+                <th>Role</th>
+                <th>Desa Tugas</th>
+                <th>Kecamatan Tugas</th>
+                <th>Total Login</th>
+                <th>Terakhir Login</th>
+              </tr>
+            </thead>
+            <tbody id="admin-accounts-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       MODAL: SURAT PERNYATAAN TEMPLATE & LAMPIRAN
+       ========================================================= -->
+  <div id="surat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="surat-modal-title">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="surat-modal-title">Surat Pernyataan &amp; Lampiran</h2>
+          <p>Pilih data warga, lalu edit informasi atau teks langsung pada lembar surat. Hasilnya dapat dicetak atau disimpan sebagai PDF.</p>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-surat-modal" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div class="modal-body surat-editor-layout">
+        <div class="surat-form-pane">
+          <div class="form-group">
+            <label for="surat-source-row">Ambil Data dari Tabel Output <span class="req">*</span></label>
+            <select id="surat-source-row" required>
+              <option value="">-- Pilih data dari tabel output --</option>
+            </select>
+            <small class="muted">Lampiran otomatis memuat seluruh data warga dari desa yang dipilih.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="surat-nomor">Nomor Surat</label>
+            <input type="text" id="surat-nomor" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="surat-alamat-kantor">Alamat Kantor Desa</label>
+            <input type="text" id="surat-alamat-kantor" autocomplete="off" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="surat-telepon">Nomor Telepon</label>
+              <input type="text" id="surat-telepon" autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label for="surat-email">Alamat Email</label>
+              <input type="text" id="surat-email" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="surat-kode-pos">Kode Pos</label>
+            <input type="text" id="surat-kode-pos" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="surat-nama-kepala-desa">Nama Kepala Desa <span class="req">*</span></label>
+            <input type="text" id="surat-nama-kepala-desa" autocomplete="off" required />
+          </div>
+
+          <div class="form-group">
+            <label for="surat-nama-camat">Nama Camat <span class="req">*</span></label>
+            <input type="text" id="surat-nama-camat" autocomplete="off" required />
+          </div>
+
+          <div class="form-group">
+            <label for="surat-nip-camat">NIP Camat</label>
+            <input type="text" id="surat-nip-camat" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="surat-preview-pane">
+          <div class="preview-toolbar">
+            <span>Edit teks langsung pada surat &amp; lampiran; hasil edit ikut saat disimpan sebagai PDF</span>
+          </div>
+          <div id="surat-paper-preview" class="surat-document-preview">
+            <section class="surat-paper surat-statement-page" contenteditable="true" spellcheck="false" aria-label="Lembar surat pernyataan yang dapat diedit">
+              <div class="surat-template-spacer"></div>
+              <table class="surat-letterhead">
+                <colgroup><col class="surat-logo-column" /><col /></colgroup>
+                <tbody>
+                  <tr>
+                    <td class="surat-logo-cell">
+                      <img src="surat-template-logo.png" alt="" />
+                    </td>
+                    <td class="surat-letterhead-copy">
+                      <p>PEMERINTAH&nbsp;&nbsp;KABUPATEN&nbsp;&nbsp;KEBUMEN</p>
+                      <p>KECAMATAN <span id="prev-kecamatan-heading">—</span></p>
+                      <p class="surat-village-heading">DESA <span id="prev-desa-heading">—</span></p>
+                      <p><span id="prev-alamat-kantor">[Alamat Kantor Desa]</span> | Telp. <span id="prev-telepon">[Nomor Telepon]</span></p>
+                      <p>Email: <span id="prev-email">[Alamat Email]</span> | Kode Pos: <span id="prev-kode-pos">[Kode Pos]</span></p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+              <p class="surat-template-title">SURAT PERNYATAAN</p>
+              <p class="surat-nomor">Nomor : <span id="prev-nomor">[Nomor Surat]</span></p>
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+              <p class="surat-paragraph">Yang bertanda tangan di bawah ini :</p>
+              <div class="surat-template-spacer"></div>
+              <table class="surat-identitas-table">
+                <colgroup><col /><col /><col /></colgroup>
+                <tr><td>Nama</td><td>:</td><td id="prev-nama-kepala-desa">[Nama Kepala Desa]</td></tr>
+                <tr><td>Alamat</td><td>:</td><td id="prev-alamat-kepala-desa">Desa — Kecamatan —</td></tr>
+                <tr><td>Jabatan</td><td>:</td><td id="prev-jabatan-kepala-desa">Kepala Desa — Kecamatan —</td></tr>
+              </table>
+
+              <div class="surat-template-spacer"></div>
+              <p class="surat-paragraph">Dengan ini menyatakan bahwa :</p>
+              <div class="surat-template-spacer"></div>
+              <table class="surat-statement-table">
+                <tbody>
+                  <tr><td>
+                    <p>Nama-nama sebagaimana tercantum dalam lampiran adalah benar berusia 18 (delapan belas) tahun sampai dengan 65 (enam puluh lima) tahun.</p>
+                    <p>Nama-nama sebagaimana tercantum dalam lampiran adalah benar warga Desa <span id="prev-desa">—</span> Kecamatan <span id="prev-kecamatan">—</span> Kabupaten Kebumen.</p>
+                    <p>Nama-nama sebagaimana tercantum dalam lampiran adalah benar sebagai pekerja rentan, selanjutnya diusulkan untuk mendapatkan bantuan iuran perlindungan jaminan sosial ketenagakerjaan ke Pemerintah Kabupaten Kebumen.</p>
+                  </td></tr>
+                </tbody>
+              </table>
+              <div class="surat-template-spacer"></div>
+              <p class="surat-paragraph">Demikian surat pernyataan ini dibuat dengan sesungguhnya, untuk dipergunakan sebagaimana mestinya.</p>
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+              <p class="surat-place-date"><span id="prev-tempat">—</span>, <span id="prev-tanggal">—</span></p>
+              <div class="surat-template-spacer"></div>
+              <table class="surat-signature-grid">
+                <tbody><tr>
+                  <td>
+                  <p>Mengetahui,</p>
+                  <div class="surat-template-spacer"></div>
+                  <p id="prev-jabatan-camat">Camat —</p>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <p id="prev-nama-camat">[Nama Camat]</p>
+                  <p>NIP. <span id="prev-nip-camat">[NIP Camat]</span></p>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  </td>
+                  <td>
+                  <p>Yang menyatakan,</p>
+                  <div class="surat-template-spacer"></div>
+                  <p id="prev-jabatan-kades-sign">Kepala Desa —</p>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <div class="surat-template-spacer"></div>
+                  <p id="prev-nama-kades-sign">[Nama Kepala Desa]</p>
+                  </td>
+                </tr></tbody>
+              </table>
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+              <div class="surat-template-spacer"></div>
+            </section>
+
+            <section class="surat-paper surat-annex-page" contenteditable="true" spellcheck="false" aria-label="Lembar lampiran yang dapat diedit">
+              <h3 class="surat-annex-title">LAMPIRAN SURAT PERNYATAAN</h3>
+              <p class="surat-annex-location" id="prev-annex-location">Desa — Kecamatan —</p>
+              <table class="surat-annex-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>NIK</th>
+                    <th>Nama</th>
+                    <th>Alamat</th>
+                    <th>RT / RW</th>
+                    <th>Pekerjaan</th>
+                  </tr>
+                </thead>
+                <tbody id="prev-annex-body"></tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-outline-primary" id="btn-print-surat-pdf">
+            Cetak / Simpan sebagai PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: DETAIL & CEK DATA ADMIN
+       ========================================================= -->
+  <div id="admin-check-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h2>Pengecekan Data Warga</h2>
+          <p>Periksa detail data dan perbarui status verifikasi admin.</p>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-check-modal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="admin-check-detail"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-check-modal">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btn-save-check-status">Simpan Status Pengecekan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="xlsx-generator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
